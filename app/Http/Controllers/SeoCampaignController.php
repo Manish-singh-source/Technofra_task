@@ -35,7 +35,6 @@ class SeoCampaignController extends Controller
     public function show(SeoCampaign $campaign)
     {
         $this->authorize('view',$campaign);
-        if (in_array(strtolower((string) (auth()->user()?->getRawOriginal('role') ?? '')), ['client', 'customer'], true)) return redirect()->route('seo.workspace', [$campaign, 'tab' => 'reports']);
         $campaign->load(['client','members.user','audit.findings.assignee','baseline.metrics']);
         return view('seo.campaigns.show', compact('campaign'));
     }

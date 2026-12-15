@@ -212,6 +212,9 @@
                     </div>
                 </section>
             @endif
+
+            {{-- The client portal is intentionally isolated from the internal dashboard. --}}
+            @unless($isClientDashboard ?? false)
             @can('view_dashboard')
                 <!-- Summary Cards -->
 
@@ -1132,6 +1135,7 @@
             </div>
         </div>
     @endcan
+            @endunless
 @endsection
 
 @canany(['view_dashboard', 'view_calendar'])

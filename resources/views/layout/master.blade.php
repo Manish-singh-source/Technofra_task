@@ -869,12 +869,15 @@
                                                             </h6>
                                                             <p class="msg-info mb-1">{{ $notification['message'] }}
                                                             </p>
-                                                            <small class="text-muted">Client:
-                                                                {{ $notification['client'] }}</small>
+                                                            @if (!($isClientPortalUser ?? false))
+                                                                <small class="text-muted">Client:
+                                                                    {{ $notification['client'] }}</small>
+                                                            @endif
                                                             <div class="mt-2">
                                                                 <a href="{{ $notification['action_url'] }}"
                                                                     class="btn btn-primary btn-sm me-2">
-                                                                    <i class='bx bx-envelope'></i> Send Email
+                                                                    <i class='bx {{ ($notification['action_text'] ?? '') === 'View My Services' ? 'bx-list-ul' : 'bx-envelope' }}'></i>
+                                                                    {{ $notification['action_text'] ?? 'Send Email' }}
                                                                 </a>
                                                                 <button type="button"
                                                                     class="btn btn-outline-secondary btn-sm"
@@ -907,8 +910,8 @@
                                                 onclick="markAllNotificationsAsSeen()">
                                                 <i class='bx bx-check-double'></i> Mark All as Seen
                                             </button>
-                                            <a href="{{ route('dashboard') }}" class="btn btn-primary btn-sm">
-                                                <i class='bx bx-list-ul'></i> View All Services
+                                            <a href="{{ ($isClientPortalUser ?? false) ? route('services.index') : route('dashboard') }}" class="btn btn-primary btn-sm">
+                                                <i class='bx bx-list-ul'></i> {{ ($isClientPortalUser ?? false) ? 'View My Services' : 'View All Services' }}
                                             </a>
                                         </div>
                                     @endif

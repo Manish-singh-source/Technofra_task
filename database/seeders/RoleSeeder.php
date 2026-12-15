@@ -270,6 +270,8 @@ class RoleSeeder extends Seeder
                 'view_email_settings',
             ],
             'customer' => [
+                'view_dashboard',
+                'view_dashboard_welcome',
                 'view_renewals',
                 'view_projects',
                 'view_client',
