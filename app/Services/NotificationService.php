@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Service;
 use App\Models\NotificationRead;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 
@@ -25,9 +26,17 @@ class NotificationService
             $userId = Auth::id();
         }
 
+        // Clients/customers must only see renewal alerts for their own services.
+        // Staff and privileged users continue to see the full operational list.
+        $viewer = $userId ? (Auth::id() === (int) $userId ? Auth::user() : User::find($userId)) : null;
+        $isClientViewer = $viewer && in_array(strtolower((string) $viewer->getRawOriginal('role')), ['client', 'customer'], true);
+        $serviceActionUrl = $isClientViewer ? route('services.index') : null;
+        $serviceActionText = $isClientViewer ? 'View My Services' : 'Send Renewal Email';
+
         // Get services that are expired or expiring within 30 days
         $services = Service::with(['client', 'vendor'])
             ->where('end_date', '<=', $today->copy()->addDays(30))
+            ->when($isClientViewer, fn ($query) => $query->where('client_id', $userId))
             ->orderBy('end_date', 'asc')
             ->get();
 
@@ -59,8 +68,8 @@ class NotificationService
                     'color' => 'text-danger',
                     'bg_color' => 'bg-light-danger',
                     'time_ago' => abs($daysLeft) . ' days ago',
-                    'action_url' => route('send-mail', $service->id),
-                    'action_text' => 'Send Renewal Email'
+                    'action_url' => $serviceActionUrl ?? route('send-mail', $service->id),
+                    'action_text' => $serviceActionText
                 ];
             } elseif ($daysLeft == 0) {
                 $notificationType = 'expiring_today';
@@ -85,8 +94,8 @@ class NotificationService
                     'color' => 'text-danger',
                     'bg_color' => 'bg-light-danger',
                     'time_ago' => 'Today',
-                    'action_url' => route('send-mail', $service->id),
-                    'action_text' => 'Send Renewal Email'
+                    'action_url' => $serviceActionUrl ?? route('send-mail', $service->id),
+                    'action_text' => $serviceActionText
                 ];
             } elseif ($daysLeft == 1) {
                 $notificationType = 'expiring_tomorrow';
@@ -111,8 +120,8 @@ class NotificationService
                     'color' => 'text-warning',
                     'bg_color' => 'bg-light-warning',
                     'time_ago' => 'Tomorrow',
-                    'action_url' => route('send-mail', $service->id),
-                    'action_text' => 'Send Renewal Email'
+                    'action_url' => $serviceActionUrl ?? route('send-mail', $service->id),
+                    'action_text' => $serviceActionText
                 ];
             } elseif ($daysLeft <= 7) {
                 $notificationType = 'expiring_week';
@@ -137,8 +146,8 @@ class NotificationService
                     'color' => 'text-warning',
                     'bg_color' => 'bg-light-warning',
                     'time_ago' => "In {$daysLeft} days",
-                    'action_url' => route('send-mail', $service->id),
-                    'action_text' => 'Send Renewal Email'
+                    'action_url' => $serviceActionUrl ?? route('send-mail', $service->id),
+                    'action_text' => $serviceActionText
                 ];
             } elseif ($daysLeft <= 30) {
                 $notificationType = 'expiring_month';
@@ -163,8 +172,8 @@ class NotificationService
                     'color' => 'text-info',
                     'bg_color' => 'bg-light-info',
                     'time_ago' => "In {$daysLeft} days",
-                    'action_url' => route('send-mail', $service->id),
-                    'action_text' => 'Send Renewal Email'
+                    'action_url' => $serviceActionUrl ?? route('send-mail', $service->id),
+                    'action_text' => $serviceActionText
                 ];
             }
         }
